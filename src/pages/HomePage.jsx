@@ -1,4 +1,4 @@
-// App.js (updated)
+
 import React, { useEffect, useMemo, useState } from "react";
 import { sampleProducts, save, load } from "../utils.js";
 import Toast from "../components/Toast.jsx";
@@ -13,6 +13,7 @@ import Register from "../components/Register.jsx";
 import Login from "../components/Login.jsx";
 import Footer from "../components/Footer.jsx";
 import { createGood } from "../../api/createGood.js";
+import AssembleHoliday from "../components/AssembleHoliday";
 
 export function HomePage() {
   const [products, setProducts] = useState(() =>
@@ -23,31 +24,34 @@ export function HomePage() {
   const [sort, setSort] = useState("new");
   const [selected, setSelected] = useState(null);
 
-  // --- ВАЖНО: user должен быть первым, чтобы cart/orders могли использовать user.uid
+
   const [user, setUser] = useState(() =>
     load("user", { uid: "guest", name: "Гость", email: "" })
   );
 
-  // --- КОРЗИНА и ЗАКАЗЫ теперь индивидуальны для каждого пользователя
+
   const [cart, setCart] = useState(() =>
     load(`cart_${user.uid}`, { items: [] })
   );
   const [orders, setOrders] = useState(() => load(`orders_${user.uid}`, []));
+  const [holidays, setHolidays] = useState(() => load(`holidays_${user.uid}`, []));
 
   const [toast, setToast] = useState("");
   const [page, setPage] = useState("catalog");
   const [showCart, setShowCart] = useState(false);
 
-  // --- При смене пользователя подгружаем его корзину и заказы
+
   useEffect(() => {
     setCart(load(`cart_${user.uid}`, { items: [] }));
     setOrders(load(`orders_${user.uid}`, []));
+    setHolidays(load(`holidays_${user.uid}`, []));
   }, [user.uid]);
 
-  // --- Сохраняем корзину и заказы индивидуально
+
   useEffect(() => save("products", products), [products]);
   useEffect(() => save(`cart_${user.uid}`, cart), [cart, user.uid]);
   useEffect(() => save(`orders_${user.uid}`, orders), [orders, user.uid]);
+  useEffect(() => save(`holidays_${user.uid}`, holidays), [holidays, user.uid]);
   useEffect(() => save("user", user), [user]);
 
   const filtered = useMemo(() => {
@@ -138,6 +142,24 @@ export function HomePage() {
     setShowCart(false);
   }
 
+  function addHoliday(data) {
+    const newHoliday = {
+      id: 'h_' + Math.random().toString(36).slice(2, 9),
+      userId: user.uid,
+      ...data,
+      status: 'pending',
+      createdAt: Date.now()
+    };
+    setHolidays([newHoliday, ...holidays]);
+    setToast('Заявка на праздник создана');
+    setPage('account');
+  }
+
+  function deleteHoliday(id) {
+    setHolidays(holidays.filter(h => h.id !== id));
+    setToast('Заявка удалена');
+  }
+
   const isAdmin = !!user.isAdmin;
 
   function createProduct(p) {
@@ -216,6 +238,8 @@ export function HomePage() {
             orders={orders}
             logout={logout}
             products={products}
+            holidays={holidays}
+            onDeleteHoliday={deleteHoliday}
             onDeleteOrder={(orderId) => {
               setOrders(orders.filter((o) => o.orderId !== orderId));
             }}
@@ -250,6 +274,9 @@ export function HomePage() {
             onSuccess={() => setPage("login")}
             onBack={() => setPage("catalog")}
           />
+        )}
+        {page === "assemble-holiday" && (
+          <AssembleHoliday user={user} onNavigate={setPage} onAddHoliday={addHoliday} />
         )}
       </main>
       <Footer />
