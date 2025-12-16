@@ -4,7 +4,7 @@ export function AboutPage() {
   return (
     <>
       <header className="header">
-        <NavLink to="/home">← Назад</NavLink>
+        <NavLink to="/">← Назад</NavLink>
       </header>
     </>
   );
