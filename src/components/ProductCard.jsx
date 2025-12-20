@@ -1,18 +1,38 @@
 // ProductCard.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from "react";
+import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import { db } from "../../firebase";
 
 export default function ProductCard({ product, onSelect, onAdd }) {
-  const [size, setSize] = useState(product.sizes?.[0] || '');
-  const [color, setColor] = useState(product.colors?.[0] || '');
+  const [size, setSize] = useState(product.sizes?.[0] || "");
+  const [color, setColor] = useState(product.colors?.[0] || "");
   const [qty, setQty] = useState(1);
+  const [goods, setGoods] = useState([]);
+
+  useEffect(() => {
+    const load = async () => {
+      const snap = await getDocs(collection(db, "goods"));
+      setGoods(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    };
+    load();
+  }, []);
 
   return (
     <div className="product-card">
-      <img src={product.imageUrl} alt={product.title} className="product-img"/>
+      <img src={product.imageUrl} alt={product.title} className="product-img" />
 
       <h3>{product.title}</h3>
-      <div className="text-gray" style={{ minHeight: '60px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-        {product.description || ''}
+      <div
+        className="text-gray"
+        style={{
+          minHeight: "60px",
+          display: "-webkit-box",
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+        }}
+      >
+        {product.description || ""}
       </div>
 
       {/* Цена — не трогаю */}
@@ -22,14 +42,14 @@ export default function ProductCard({ product, onSelect, onAdd }) {
 
       {/* Выбор цвета — квадратики */}
       <div className="color-row">
-        {product.colors.map(c => (
+        {product.colors.map((c) => (
           <div
             key={c}
             onClick={() => setColor(c)}
             className="color-box"
             style={{
               backgroundColor: c,
-              border: color === c ? '3px solid black' : '1px solid #aaa'
+              border: color === c ? "3px solid black" : "1px solid #aaa",
             }}
           />
         ))}
@@ -40,10 +60,12 @@ export default function ProductCard({ product, onSelect, onAdd }) {
         <select
           className="form-input"
           value={size}
-          onChange={e => setSize(e.target.value)}
+          onChange={(e) => setSize(e.target.value)}
         >
-          {product.sizes.map(s => (
-            <option key={s} value={s}>{s}</option>
+          {product.sizes.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
         </select>
 
@@ -52,7 +74,7 @@ export default function ProductCard({ product, onSelect, onAdd }) {
           type="number"
           value={qty}
           min={1}
-          onChange={e => setQty(Number(e.target.value))}
+          onChange={(e) => setQty(Number(e.target.value))}
         />
       </div>
 
