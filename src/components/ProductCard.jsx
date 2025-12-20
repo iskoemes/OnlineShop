@@ -1,18 +1,23 @@
 // ProductCard.jsx
 import React, { useState, useEffect } from "react";
-import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import { collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase";
 
 export default function ProductCard({ product, onSelect, onAdd }) {
   const [size, setSize] = useState(product.sizes?.[0] || "");
   const [color, setColor] = useState(product.colors?.[0] || "");
   const [qty, setQty] = useState(1);
-  const [goods, setGoods] = useState([]);
+
+  const [products, setProducts] = useState([]);
 
   useEffect(() => {
     const load = async () => {
-      const snap = await getDocs(collection(db, "goods"));
-      setGoods(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      try {
+        const snap = await getDocs(collection(db, "goods"));
+        setProducts(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      } catch (e) {
+        console.error("Ошибка загрузки goods:", e);
+      }
     };
     load();
   }, []);
@@ -42,7 +47,7 @@ export default function ProductCard({ product, onSelect, onAdd }) {
 
       {/* Выбор цвета — квадратики */}
       <div className="color-row">
-        {product.colors.map((c) => (
+        {/* {products.colors.map((c) => (
           <div
             key={c}
             onClick={() => setColor(c)}
@@ -52,7 +57,7 @@ export default function ProductCard({ product, onSelect, onAdd }) {
               border: color === c ? "3px solid black" : "1px solid #aaa",
             }}
           />
-        ))}
+        ))} */}
       </div>
 
       {/* Размер + количество */}
@@ -62,11 +67,11 @@ export default function ProductCard({ product, onSelect, onAdd }) {
           value={size}
           onChange={(e) => setSize(e.target.value)}
         >
-          {product.sizes.map((s) => (
+          {/* {products.sizes.map((s) => (
             <option key={s} value={s}>
               {s}
             </option>
-          ))}
+          ))} */}
         </select>
 
         <input

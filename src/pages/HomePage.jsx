@@ -48,7 +48,6 @@ export function HomePage() {
     setProducts(load("products", []));
   }, []);
 
-  useEffect(() => save("products", products), [products]);
   useEffect(() => save(`cart_${user.uid}`, cart), [cart, user.uid]);
   useEffect(() => save(`orders_${user.uid}`, orders), [orders, user.uid]);
   useEffect(() => save(`holidays_${user.uid}`, holidays), [holidays, user.uid]);
