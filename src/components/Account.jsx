@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import ProductCard from './ProductCard'; 
-import ProductModal from './ProductModal'; 
+import ProductCard from './ProductCard';
+import ProductModal from './ProductModal';
 
-export default function Account({ user, orders = [], onDeleteOrder, logout, products = [], onAdd }) {
+export default function Account({ user, orders = [], holidays = [], onDeleteOrder, onDeleteHoliday, logout, products = [], onAdd }) {
   const isGuest = user?.uid === 'guest';
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(null);
@@ -32,10 +32,10 @@ export default function Account({ user, orders = [], onDeleteOrder, logout, prod
       </h2>
 
       <div style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: '30px' }}>
-        
+
         <div style={{ background: '#fff', padding: '30px', borderRadius: '16px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
           <h3 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Мои данные</h3>
-          
+
           <div style={{ lineHeight: '2', color: '#333' }}>
             <div><strong>Имя:</strong> {user.name || '—'}</div>
             <div><strong>Email:</strong> {user.email}</div>
@@ -108,12 +108,12 @@ export default function Account({ user, orders = [], onDeleteOrder, logout, prod
                           fontWeight: '600',
                           background:
                             order.status === 'доставлен' ? '#d1fae5' :
-                            order.status === 'отменён' ? '#fee2e2' :
-                            order.status === 'в обработке' ? '#dbeafe' : '#fef3c7',
+                              order.status === 'отменён' ? '#fee2e2' :
+                                order.status === 'в обработке' ? '#dbeafe' : '#fef3c7',
                           color:
                             order.status === 'доставлен' ? '#065f46' :
-                            order.status === 'отменён' ? '#991b1b' :
-                            order.status === 'в обработке' ? '#1e40af' : '#92400e'
+                              order.status === 'отменён' ? '#991b1b' :
+                                order.status === 'в обработке' ? '#1e40af' : '#92400e'
                         }}>
                           {order.status || 'в обработке'}
                         </span>
@@ -150,6 +150,56 @@ export default function Account({ user, orders = [], onDeleteOrder, logout, prod
               ))}
             </div>
           )}
+
+          <h3 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '25px', marginTop: '40px' }}>
+            Мои праздники
+          </h3>
+          {(!holidays || !holidays.length) ? (
+            <div style={{ textAlign: 'center', padding: '20px', color: '#888' }}>
+              Нет заявок на праздники
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              {holidays.map(h => (
+                <div key={h.id} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px', background: '#fff' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div>
+                      <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#4f46e5' }}>
+                        {{
+                          'kids_bday': 'Детский день рождения',
+                          'romantic': 'Романтический сюрприз',
+                          'corporate': 'Корпоратив',
+                          'outdoor': 'Праздник на природе',
+                          'other': 'Другое'
+                        }[h.eventType] || h.eventType}
+                      </div>
+                      <div style={{ color: '#64748b', fontSize: '14px', marginTop: '4px' }}>
+                        Создано: {new Date(h.createdAt).toLocaleString()}
+                      </div>
+                      <div style={{ marginTop: '8px' }}>
+                        Дата торжества: <strong>{h.date}</strong>
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 'bold', fontSize: '16px' }}>
+                        Бюджет: {h.budgetFrom}-{h.budgetTo} с.
+                      </div>
+                      <div style={{ textAlign: 'right', marginTop: '10px' }}>
+                        <button
+                          onClick={() => onDeleteHoliday && onDeleteHoliday(h.id)}
+                          style={{
+                            padding: '6px 12px', background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '13px'
+                          }}
+                        >
+                          Отменить
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -160,11 +210,11 @@ export default function Account({ user, orders = [], onDeleteOrder, logout, prod
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
             {recommendedProducts.map(p => (
-              <ProductCard 
-                key={p.id} 
-                product={p} 
-                onSelect={() => setSelectedProduct(p)} 
-                onAdd={onAdd || (() => console.log('Added to cart', p))} 
+              <ProductCard
+                key={p.id}
+                product={p}
+                onSelect={() => setSelectedProduct(p)}
+                onAdd={onAdd || (() => console.log('Added to cart', p))}
               />
             ))}
           </div>

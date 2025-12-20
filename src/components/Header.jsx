@@ -24,11 +24,11 @@ export default function Header({
   return (
     <header className="header">
       <div className="flex-between">
-        {/* ЛЕВАЯ ЧАСТЬ */}
+
         <div className="flex-gap">
           <h1 onClick={() => onNavigate("catalog")}>Shop</h1>
 
-          {/* ДЕСКТОП МЕНЮ */}
+
           <nav className="nav-desktop flex-gap">
             <button onClick={() => onNavigate("catalog")}>Каталог</button>
             <button onClick={() => onNavigate("cart")}>
@@ -39,10 +39,14 @@ export default function Header({
             {isAdmin && (
               <button onClick={() => onNavigate("admin")}>Админ</button>
             )}
-            {!isGuest && <NavLink to="/about">Собрать праздник</NavLink>}
+            {!isGuest && (
+              <button onClick={() => onNavigate("assemble-holiday")}>
+                Собрать праздник
+              </button>
+            )}
           </nav>
 
-          {/* БУРГЕР */}
+
           <div className="burger" onClick={() => setMenuOpen(!menuOpen)}>
             <span></span>
             <span></span>
@@ -50,9 +54,9 @@ export default function Header({
           </div>
         </div>
 
-        {/* ПРАВАЯ ЧАСТЬ */}
+
         <div className="right-controls flex-gap">
-          {/* 🔹 ЕСЛИ ГОСТЬ — показываем Вход / Регистрация */}
+
           {isGuest ? (
             <AuthButtons
               goToLogin={() => onNavigate("login")}
@@ -66,7 +70,7 @@ export default function Header({
         </div>
       </div>
 
-      {/* МОБИЛЬНОЕ МЕНЮ */}
+
       {menuOpen && (
         <nav className="nav-mobile fade-in">
           <button
