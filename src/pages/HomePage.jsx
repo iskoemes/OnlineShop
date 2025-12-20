@@ -1,6 +1,5 @@
-
 import React, { useEffect, useMemo, useState } from "react";
-import { sampleProducts, save, load } from "../utils.js";
+import { save, load } from "../utils.js";
 import Toast from "../components/Toast.jsx";
 import Header from "../components/Header.jsx";
 import Catalog from "../components/Catalog.jsx";
@@ -16,30 +15,28 @@ import { createGood } from "../../api/createGood.js";
 import AssembleHoliday from "../components/AssembleHoliday";
 
 export function HomePage() {
-  const [products, setProducts] = useState(() =>
-    load("products", sampleProducts)
-  );
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("new");
   const [selected, setSelected] = useState(null);
 
-
   const [user, setUser] = useState(() =>
     load("user", { uid: "guest", name: "Гость", email: "" })
   );
-
 
   const [cart, setCart] = useState(() =>
     load(`cart_${user.uid}`, { items: [] })
   );
   const [orders, setOrders] = useState(() => load(`orders_${user.uid}`, []));
-  const [holidays, setHolidays] = useState(() => load(`holidays_${user.uid}`, []));
+  const [holidays, setHolidays] = useState(() =>
+    load(`holidays_${user.uid}`, [])
+  );
+
+  const [products, setProducts] = useState(() => load("products", []));
 
   const [toast, setToast] = useState("");
   const [page, setPage] = useState("catalog");
   const [showCart, setShowCart] = useState(false);
-
 
   useEffect(() => {
     setCart(load(`cart_${user.uid}`, { items: [] }));
@@ -47,6 +44,9 @@ export function HomePage() {
     setHolidays(load(`holidays_${user.uid}`, []));
   }, [user.uid]);
 
+  useEffect(() => {
+    setProducts(load("products", []));
+  }, []);
 
   useEffect(() => save("products", products), [products]);
   useEffect(() => save(`cart_${user.uid}`, cart), [cart, user.uid]);
@@ -144,20 +144,20 @@ export function HomePage() {
 
   function addHoliday(data) {
     const newHoliday = {
-      id: 'h_' + Math.random().toString(36).slice(2, 9),
+      id: "h_" + Math.random().toString(36).slice(2, 9),
       userId: user.uid,
       ...data,
-      status: 'pending',
-      createdAt: Date.now()
+      status: "pending",
+      createdAt: Date.now(),
     };
     setHolidays([newHoliday, ...holidays]);
-    setToast('Заявка на праздник создана');
-    setPage('account');
+    setToast("Заявка на праздник создана");
+    setPage("account");
   }
 
   function deleteHoliday(id) {
-    setHolidays(holidays.filter(h => h.id !== id));
-    setToast('Заявка удалена');
+    setHolidays(holidays.filter((h) => h.id !== id));
+    setToast("Заявка удалена");
   }
 
   const isAdmin = !!user.isAdmin;
@@ -276,7 +276,11 @@ export function HomePage() {
           />
         )}
         {page === "assemble-holiday" && (
-          <AssembleHoliday user={user} onNavigate={setPage} onAddHoliday={addHoliday} />
+          <AssembleHoliday
+            user={user}
+            onNavigate={setPage}
+            onAddHoliday={addHoliday}
+          />
         )}
       </main>
       <Footer />
